@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kenji Ido — 遊びの机</title>
+<meta name="description" content="将棋、かるた、トランプ、脱出ゲーム。個人で作っている iPhone の遊びを、机の上に並べました。">
+<style>
+/* 決め事: ページは1枚の木の机。置いてある物が、そのまま作品への入口。白い札や角丸のボタンは置かない */
+:root{--ink:#2b2118;--paper:#f6efdf;--shu:#b5402a;--min:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+*{box-sizing:border-box;margin:0}
+body{background:#4a3524 url(img/wood.jpg) center top/1640px;color:var(--ink);font-family:var(--min);min-height:100vh;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(118deg,rgba(255,206,130,.30),rgba(120,60,10,.12) 42%,rgba(18,8,0,.58))}
+.desk{position:relative;max-width:1160px;margin:0 auto;padding:44px 20px 70px;display:grid;grid-template-columns:repeat(4,1fr);gap:26px 14px;list-style:none}
+.desk>*{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:264px;min-width:0}
+.wide{grid-column:span 2;justify-content:center!important}
+/* 物 */
+a.thing{display:flex;flex-direction:column;align-items:center;gap:16px;color:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.obj{display:block;position:relative;transform:rotate(var(--r,0deg));transition:transform .28s cubic-bezier(.2,1.4,.4,1);filter:drop-shadow(0 2px 1px rgba(0,0,0,.45)) drop-shadow(0 13px 11px rgba(0,0,0,.42))}
+a.thing:hover .obj,a.thing:focus-visible .obj{transform:rotate(0deg) translateY(-12px)}
+a.thing:active .obj{transform:rotate(0deg) translateY(1px);transition-duration:.06s}
+a.thing:focus-visible{outline:none}a.thing:focus-visible .tag{outline:3px solid #ffd98a;outline-offset:3px}
+/* 荷札（名前） */
+.tag{position:relative;background:var(--paper);padding:7px 15px 7px 27px;font-size:16px;font-weight:600;letter-spacing:.04em;line-height:1.2;clip-path:polygon(11px 0,100% 0,100% 100%,11px 100%,0 50%)}
+.tag::before{content:"";position:absolute;left:12px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#5b4029}
+/* 名刺 */
+.meishi{background:var(--paper);width:min(430px,92%);padding:40px 36px 34px;transform:rotate(-1.6deg);box-shadow:0 1px 0 #fff inset,0 2px 2px rgba(0,0,0,.4),0 18px 24px rgba(0,0,0,.35)}
+.meishi h1{font-size:40px;letter-spacing:.05em;font-weight:600;line-height:1.1}
+.meishi p{margin-top:16px;font-size:18px;line-height:1.8;word-break:keep-all}
+/* 駒・写真・札 */
+.koma img{display:block;width:264px;height:264px;margin:-45px -52px -34px;clip-path:polygon(50% 18%,60% 22.6%,73% 32%,79.6% 86.4%,20.4% 86.4%,27% 32%,40% 22.6%)}
+.photo{background:#fbf8f0;padding:10px 10px 34px}.photo img{display:block;width:176px;height:176px}
+.card{width:112px;height:160px;background:#fffdf7;border-radius:9px;position:absolute;overflow:hidden;font:700 25px/1 "Helvetica Neue",Arial,sans-serif;box-shadow:0 0 0 1px rgba(0,0,0,.14),-2px 1px 4px rgba(0,0,0,.22)}
+.card b{position:absolute;left:9px;top:9px;text-align:center;font-weight:700}.card b i{display:block;font:22px/1 "Apple Symbols","Segoe UI Symbol",sans-serif}
+.card em{position:absolute;inset:0;display:grid;place-items:center;font:68px/1 "Apple Symbols","Segoe UI Symbol",sans-serif;padding:26px 0 0 14px}
+.red{color:#c22636}
+.pair{width:196px;height:172px}.pair .q{left:0;top:6px;transform:rotate(-7deg)}.pair .q img{position:absolute;left:0;bottom:0;width:112px}
+.pair .q b{z-index:1;left:4px;top:4px;padding:5px 5px 3px;background:#fffdf7;border-radius:6px}
+.flip{position:absolute;right:0;top:0;width:112px;height:160px;transform:rotate(8deg);perspective:700px}
+.flip span{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .45s}
+.flip .back{background:repeating-linear-gradient(45deg,#1f6a48 0 6px,#2b7d57 6px 12px);border:7px solid #fffdf7}
+.flip .face{transform:rotateY(180deg)}
+a:hover .flip .back,a:focus-visible .flip .back{transform:rotateY(180deg)}a:hover .flip .face,a:focus-visible .flip .face{transform:rotateY(360deg)}
+.row7{width:226px;height:160px}.row7 .card:nth-child(1){left:0}.row7 .card:nth-child(2){left:57px}.row7 .card:nth-child(3){left:114px}
+.run{width:112px;height:228px}.run .card:nth-child(2){top:34px}.run .card:nth-child(3){top:68px}.run b i{display:inline-block;margin-left:4px}
+.karuta{width:140px;height:196px;background:#fcfaf2;border:7px solid #2f6b4a;overflow:hidden}
+.karuta img{position:absolute;left:0;bottom:0;width:126px;height:94px;object-fit:cover}
+.karuta span{position:absolute;right:8px;top:8px;height:88px;writing-mode:vertical-rl;font-size:12px;line-height:1.6;font-weight:600;white-space:nowrap}
+.stones{width:178px;height:150px}.stone{position:absolute;width:82px;height:82px;border-radius:50%}
+.w{background:radial-gradient(circle at 36% 28%,#fff 0 18%,#eceae4 60%,#c9c5ba)}.k{background:radial-gradient(circle at 36% 28%,#7b7b7b 0 6%,#2b2b2b 34%,#0d0d0d)}
+.stone:nth-child(1){left:0;top:58px}.stone:nth-child(2){left:92px;top:66px}.stone:nth-child(3){left:46px;top:0;transition:transform .4s,background 0s .16s}
+a:hover .stone:nth-child(3),a:focus-visible .stone:nth-child(3){transform:rotateX(180deg);background:radial-gradient(circle at 36% 72%,#fff 0 18%,#eceae4 60%,#c9c5ba)}
+.tubes{width:158px;height:206px}.tube{position:absolute;top:0;overflow:hidden;width:66px;height:202px;border-radius:7px 7px 33px 33px;box-shadow:0 0 0 2px rgba(220,235,255,.55) inset}
+.tube img{position:absolute;width:310px;height:310px;left:-122px;top:-47px}.tube+.tube{left:88px;transform:rotate(9deg)}.tube+.tube img{left:-198px;top:-66px}
+.sheet img{display:block;width:180px;height:180px}
+.memo{width:168px;height:168px;background:#fdfcf7;padding:15px}.memo table{border-collapse:collapse;border:3px solid #26364d}
+.memo td{width:44px;height:44px;border:1px solid #8795a8;text-align:center;font:600 25px/1 "Bradley Hand","Klee",cursive;color:#26364d}.memo td.n{color:#1f63d8;position:relative}
+.seed{background:#fbf6e6;padding:0 9px 9px}.seed::before{content:"花の種　64種";display:block;text-align:center;font-size:14px;font-weight:600;letter-spacing:.1em;padding:10px 0 8px;border-top:9px solid #7a9a5e}.seed img{display:block;width:146px;height:146px}
+.sticker img{display:block;width:168px;height:168px;border-radius:44px;border:8px solid #fff}
+/* 便せん */
+.letter{background:#fbf5e4;width:min(420px,92%);padding:26px 34px 28px;transform:rotate(1.2deg);font-size:17px;line-height:2;box-shadow:0 2px 2px rgba(0,0,0,.4),0 18px 24px rgba(0,0,0,.32)}
+.letter::after{content:"";position:absolute;right:20px;top:18px;width:50px;height:60px;border:2px dotted #b9a27f;background:radial-gradient(circle at 50% 46%,var(--shu) 0 13px,transparent 14px)}
+.letter a{display:inline-block;padding:8px 0;font-size:18px;color:var(--shu);font-weight:600;text-underline-offset:5px}
+/* 物を手に取った時 */
+dialog{border:0;background:none;max-width:none;max-height:none;width:100vw;height:100dvh;padding:0;color:inherit}
+dialog::backdrop{background:rgba(24,12,3,.66)}
+.hand{min-height:100%;display:grid;grid-template-columns:auto minmax(0,390px);gap:0;place-content:center;align-items:center;padding:26px 20px}
+.print{background:#fbf8f0;padding:12px;transform:rotate(-2deg);box-shadow:0 24px 50px rgba(0,0,0,.5);z-index:1}.print img{display:block;height:min(66vh,560px);width:auto}
+.note{background:var(--paper);padding:40px 34px 36px 46px;margin-left:-14px;transform:rotate(.8deg);box-shadow:0 24px 50px rgba(0,0,0,.45)}
+.note h2{font-size:27px;line-height:1.35}.note p{margin:14px 0 26px;font-size:17px;line-height:1.85}
+.go{display:block;text-align:center;color:#fff;background:var(--shu);padding:15px 20px 14px;font-size:18px;font-weight:700;text-decoration:none;letter-spacing:.05em}
+.go:hover{background:#9c3422}
+.putback{display:block;width:100%;margin-top:8px;background:none;border:0;font:600 16px var(--min);color:#5a4630;padding:13px 0;cursor:pointer;text-decoration:underline;text-underline-offset:5px}
+dialog[open] .print{animation:lift .38s cubic-bezier(.2,1.3,.4,1)}dialog[open] .note{animation:slide .34s .06s backwards ease-out}
+@keyframes lift{from{transform:translateY(90px) rotate(-9deg) scale(.7);opacity:0}}@keyframes slide{from{transform:translateX(-60px) rotate(-3deg);opacity:0}}
+@media(max-width:860px){
+ .desk{grid-template-columns:1fr 1fr;padding:26px 8px 46px;gap:26px 4px}.desk>*{min-height:236px}.desk>.wide{min-height:0;padding:8px 0}
+ .obj{zoom:.82}.tag{font-size:15px;padding:7px 11px 7px 24px}.meishi{padding:22px 24px 20px}.meishi h1{font-size:32px}.meishi p{font-size:15px;margin-top:8px}.meishi span{display:none}.letter{font-size:16px;padding:22px 24px 20px}.letter::after{top:auto;bottom:18px}
+ .hand{grid-template-columns:1fr;justify-items:center;gap:0}.print img{height:46vh}.note{margin:-20px 0 0;padding:38px 26px 22px;width:min(350px,92vw)}.note h2{font-size:23px}.note p{margin:10px 0 18px;font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<ul class="desk">
+ <li class="wide"><header class="meishi"><h1>Kenji Ido</h1><p>個人で、iPhone の<wbr>遊びを作っています。<span><br>机の上の物を、手に取ってみてください。</span></p></header></li>
+ <li><a class="thing" style="--r:-7deg" data-n="本格将棋道場" data-t="16人のAIとの対局と、詰将棋1770問。負けた一局は、どの手で負けたかを短い文で示します。" href="https://apps.apple.com/jp/app/id6794867048"><span class="obj koma"><img src="img/i6794867048.jpg" alt=""></span><span class="tag">将棋</span></a></li>
+ <li><a class="thing" style="--r:4deg" data-n="湯治の宿" data-t="山あいの古い湯治宿から抜け出す、3Dの脱出ゲーム。時間の制限も、間違えた時の罰もありません。" href="https://apps.apple.com/jp/app/id6823542579"><span class="obj photo"><img src="img/i6823542579.jpg" alt=""></span><span class="tag">脱出ゲーム</span></a></li>
+ <li><a class="thing" style="--r:3deg" data-n="神経衰弱" data-t="大きな札で遊べる、家族のための神経衰弱。どうぶつの絵柄なら、数字が読めない子どもも遊べます。" href="https://apps.apple.com/jp/app/id6816373978"><span class="obj pair"><span class="card q"><b class="red">Q<i>♥</i></b><img src="img/queen.jpg" alt=""></span><span class="flip"><span class="card back"></span><span class="card face red"><b>Q<i>♦</i></b><em>♦</em></span></span></span><span class="tag">神経衰弱</span></a></li>
+ <li><a class="thing" style="--r:-5deg" data-n="百人一首 暗記かるた" data-t="上の句を見て、4枚の取り札から下の句を選びます。決まり字に色を付け、100首すべてに現代語訳があります。" href="https://apps.apple.com/jp/app/id6816274098"><span class="obj karuta"><span>天の原<br>ふりさけ見れば</span><img src="img/kasen.jpg" alt=""></span><span class="tag">百人一首</span></a></li>
+ <li><a class="thing" style="--r:-3deg" data-n="SortSafe" data-t="12色すべてに記号がある、水の並べ替え。色が見分けにくくても、読み上げでも遊べます。" href="https://apps.apple.com/jp/app/id6816088815"><span class="obj tubes"><span class="tube"><img src="img/i6816088815.jpg" alt=""></span><span class="tube"><img src="img/i6816088815.jpg" alt=""></span></span><span class="tag">水の並べ替え</span></a></li>
+ <li><a class="thing" style="--r:5deg" data-n="ナンプレ" data-t="詰まった時に、次に見るマスとその理由を教えます。答えをそのまま見せないので、解き方が身につきます。" href="https://apps.apple.com/jp/app/id6816285519"><span class="obj memo"><table><tr><td>5<td>3<td><tr><td>6<td class="n">7<td>2<tr><td><td>9<td>8</table></span><span class="tag">ナンプレ</span></a></li>
+ <li><a class="thing" style="--r:-4deg" data-n="Sweepfield" data-t="開けたマスに花が咲く、マインスイーパー。クリアすると、その盤に咲いた花を集められます。" href="https://apps.apple.com/jp/app/id6799108644"><span class="obj seed"><img src="img/i6799108644.jpg" alt=""></span><span class="tag">マインスイーパー</span></a></li>
+ <li><a class="thing" style="--r:6deg" data-n="リバーシ：宝の塔" data-t="盤に散らばる宝を取り合いながら、塔の12階を登ります。先に取った宝は、後でめくられても失いません。" href="https://apps.apple.com/jp/app/id6761284474"><span class="obj stones"><span class="stone k"></span><span class="stone w"></span><span class="stone k"></span></span><span class="tag">リバーシ</span></a></li>
+ <li><a class="thing" style="--r:-2deg" data-n="七並べ" data-t="ずるをしないCPU3人と遊ぶ、ひとり用の七並べ。札は画面いっぱいまで大きく並べます。" href="https://apps.apple.com/jp/app/id6816575347"><span class="obj row7"><span class="card red"><b>6<i>♥</i></b></span><span class="card red"><b>7<i>♥</i></b></span><span class="card red"><b>8<i>♥</i></b><em>♥</em></span></span><span class="tag">七並べ</span></a></li>
+ <li><a class="thing" style="--r:4deg" data-n="ノノグラム" data-t="数字を手がかりにマスを塗ると、富士山や招き猫の絵が仕上がります。88問すべて、理詰めで解けます。" href="https://apps.apple.com/jp/app/id6818662957"><span class="obj sheet"><img src="img/i6818662957.jpg" alt=""></span><span class="tag">お絵かきパズル</span></a></li>
+ <li><a class="thing" style="--r:-6deg" data-n="Blockwise" data-t="猫と遊ぶ、8×8のブロックパズル。配られる3つのピースには、全部置ける置き方が必ずあります。" href="https://apps.apple.com/jp/app/id6790126268"><span class="obj sticker"><img src="img/i6790126268.jpg" alt=""></span><span class="tag">ブロックパズル</span></a></li>
+ <li><a class="thing" style="--r:3deg" data-n="スパイダーソリティア" data-t="重なっても数字とマークが読める、大きなカード。配りは、どれも解けることを確かめてあります。" href="https://apps.apple.com/jp/app/id6819196328"><span class="obj run"><span class="card"><b>K<i>♠</i></b></span><span class="card"><b>Q<i>♠</i></b></span><span class="card"><b>J<i>♠</i></b><em>♠</em></span></span><span class="tag">ソリティア</span></a></li>
+ <li class="wide"><footer class="letter">感想や、動かない所があれば、<br>お手紙をください。<br><a href="mailto:aka84728@gmail.com">メールを書く</a></footer></li>
+</ul>
+<dialog aria-labelledby="nm"><div class="hand"><div class="print"><img id="pic" alt=""></div><div class="note"><h2 id="nm"></h2><p id="tx"></p><a class="go" id="go">App Store で見る</a><button class="putback" type="button">机に戻す</button></div></div></dialog>
+<script>
+const d=document.querySelector('dialog'),$=i=>document.getElementById(i);
+document.querySelectorAll('a.thing').forEach(a=>a.addEventListener('click',e=>{
+  if(e.metaKey||e.ctrlKey||!d.showModal)return; e.preventDefault();
+  $('nm').textContent=a.dataset.n;$('tx').textContent=a.dataset.t;$('go').href=a.href;
+  $('pic').src='img/s'+a.href.match(/id(\d+)/)[1]+'.jpg';$('pic').alt=a.dataset.n+'の画面';d.showModal();
+}));
+d.addEventListener('click',e=>{if(e.target===d||e.target.className==='hand'||e.target.className==='putback')d.close()});
+</script>
+</body>
+</html>
