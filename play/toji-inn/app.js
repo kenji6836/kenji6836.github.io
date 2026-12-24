@@ -181,8 +181,8 @@
     root.className = (wide ? 'wide ' : 'tall ') + ui.screen;
     const oldScene = root.querySelector('.scene'), oldKey = oldScene && oldScene.dataset.key;
     root.replaceChildren(ui.screen === 'title' ? drawTitle() : ui.screen === 'clear' ? drawClear() : drawRoom(wide));
-    if (ui.screen === 'room') layoutScene(oldScene, oldKey);
-    if (ui.sheet) root.append(drawSheet());
+    if (ui.screen === 'room') { fitShelf(wide); layoutScene(oldScene, oldKey); }
+    if (ui.sheet) { root.append(drawSheet()); if (ui.sheet.kind === 'lock') placeLock(); }
     pending.splice(0).forEach((f) => f());
     syncHum();
   }
@@ -190,7 +190,7 @@
     const info = game.info;
     const title = el('h2', {}, T(info.titleKey)), gear = el('button', { className: 'ic', id: 'settings', title: T('ui.settings'), on: () => { openSheet('settings'); draw(); } }, icon('gear'));
     const m = el('div', { className: 'msg' + (ui.msg ? '' : ' none'), id: 'message' }, ui.msg || '');
-    const items = el('div', { className: 'items' }, game.s.items.length ? game.s.items.map((i) => el('button', { className: 'item' + (ui.sel === i ? ' on' : ''), id: 'item.' + i, title: T('item.' + i), on: () => select(i) }, el('img', { src: art('item_' + i), alt: T('item.' + i) }))) : T('ui.items_empty'));
+    const items = el('div', { className: 'items shelf', title: game.s.items.length ? '' : T('ui.items_empty') }, game.s.items.map((i) => el('button', { className: 'item' + (ui.sel === i ? ' on' : ''), id: 'item.' + i, title: T('item.' + i), on: () => select(i) }, el('img', { src: art('item_' + i), alt: T('item.' + i) }))));
     const row = el('div', { className: 'row' }, tool('lantern', 'hint', T('ui.hint')), tool('memo', 'memo', T('ui.memo')), el('i', { style: 'flex:1' }), !wide && gear);
     const nav = [
       info.left && el('button', { className: 'nav l', id: 'left', title: T('ui.turn_left'), on: () => move('turnLeft') }, icon('left')),
@@ -199,6 +199,14 @@
     ];
     const stage = el('div', { className: 'stage' }, el('div', { className: 'scene' }, nav));
     return el('div', { className: 'room' }, stage, el('div', { className: 'side' }, wide && el('div', { className: 'head' }, title, gear), m, items, row));
+  }
+  // 棚の列の数: 横の画面では、言葉の枠と下のボタンを押し出さない一番少ない列（物が大きく見える）。長い文で足りなければ、空きの段を減らす
+  function fitShelf(wide) {
+    const box = root.querySelector('.shelf'), m = root.querySelector('.msg'), t = root.querySelector('.tool'), n = game.s.items.length, w = box.clientWidth - 12;
+    const set = (cols, rows) => { box.style.setProperty('--c', cols); box.querySelectorAll('.none').forEach((x) => x.remove()); for (let k = n; k < cols * rows; k++) box.append(el('i', { className: 'item none' })); };
+    if (!wide) { const c = Math.max(5, Math.floor((innerWidth - 20) / 54)); set(c, Math.max(1, Math.ceil(n / c))); return; }
+    const ok = () => m.scrollHeight <= m.clientHeight + 2 && t.getBoundingClientRect().bottom <= innerHeight;
+    for (const least of [2, 1]) for (let c = 3; c < 7 && (c === 3 || w / c >= 30); c++) { set(c, Math.max(least === 2 && c === 3 ? 3 : least, Math.ceil(n / c))); if (ok()) return; }
   }
   const layerKey = (base, shot, n) => [base + '__' + n, shot + '__' + n, ...allBases(shot).map((b) => b + '__' + n), n].find((k) => DATA.overlays[k]);
 
@@ -293,6 +301,17 @@
     outside.className = 'back'; outside.alt = ''; c.prepend(outside); return c;
   }
 
+  // 錠の大写しは、絵の中の本物の錠の上に重ねる（2つ並んで見えない・上の札を隠さない）
+  let lockAt = '';   // 開いた瞬間は、絵が替わっても板を動かさない
+  function placeLock() {
+    const w = root.querySelector('.sheet.lock'), p = w.querySelector('.panel'), plate = w.querySelector('.plate'), s = root.querySelector('.scene');
+    if (opening) { p.style.transform = lockAt; return; }
+    lockAt = ''; const h = view && view.list.find((x) => ['lock', 'drawer_r', 'backdoor'].includes(x[0])); if (!h || !s) return;
+    const b = s.getBoundingClientRect(), a = (root.classList.contains('wide') ? root.querySelector('.stage') : w).getBoundingClientRect(), q = p.getBoundingClientRect(), t = plate.getBoundingClientRect(), [x, y, rw, rh] = h[1];
+    const fit = (want, lo, hi) => (lo > hi ? 0 : Math.min(hi, Math.max(lo, want)));
+    const dx = fit(b.left + view.X(x + rw / 2) - (t.left + t.width / 2), a.left + 6 - q.left, a.right - 6 - q.right), dy = fit(b.top + view.Y(y + rh / 2) - (t.top + t.height / 2), a.top + 4 - q.top, a.bottom - 4 - q.bottom);
+    p.style.transform = lockAt = `translate(${Math.round(dx)}px,${Math.round(dy)}px)`;
+  }
   function drawSheet() {
     const { kind, id } = ui.sheet, p = el('div', { className: 'panel' });
     const head = (t) => p.append(el('div', { className: 'head' }, el('h2', {}, t), el('button', { className: 'ic', id: 'close', title: T('ui.close'), on: closeSheet }, icon('close'))));
@@ -329,7 +348,7 @@
       p.append(el('label', {}, T('ui.sound'), s), l);
       if (ui.screen === 'room') p.append(btn(T('clear.to_title'), 'toTitle', () => { ui.screen = 'title'; ui.sheet = null; ui.msg = null; ui.sel = null; draw(); }, 'sub'));
     }
-    const w = el('div', { className: 'sheet' }, p);
+    const w = el('div', { className: 'sheet' + (kind === 'lock' ? ' lock' : ' k-' + kind) }, p);
     w.addEventListener('click', (e) => { if (e.target === w) closeSheet(); });
     return w;
   }
@@ -342,20 +361,24 @@
     const glow = opening ? ' open' : '';
     if (id === 'coolboxSymbols') {
       head(T('lock.symbols.title'));
-      p.append(el('div', { className: 'note' }, T('lock.symbols.note')), el('div', { className: 'tiles' + glow }, ui.tiles.map((t, i) => el('button', { className: 't', id: 'tile.' + (i + 1), on: () => {
+      p.append(el('div', { className: 'plate tiles' + glow }, ui.tiles.map((t, i) => el('button', { className: 't', id: 'tile.' + (i + 1), on: () => {
         if (opening) return;
         ui.tiles[i] = (ui.tiles[i] + 1) % 4; sound('step'); const v = ui.tiles.map((x) => SYMBOLS[x]).join(''); if (v === COOLBOX) submit(id, v); else draw();
-      } }, SYMBOLS[t]))));
+      } }, SYMBOLS[t]))), el('div', { className: 'note' }, T('lock.symbols.note')));
+      p.classList.add('low');
     } else if (id === 'backDoor' && opt.lang === 'ja') {
       head(T('lock.kana.title'));
       const turn = (i, d) => () => { if (opening) return; ui.kana[i] = (ui.kana[i] + d + 6) % 6; sound('step'); const v = ui.kana.map((k, j) => KANA[j][k]).join(''); if (BACKDOOR.includes(v)) submit(id, v); else draw(); };
-      p.append(el('div', { className: 'note' }, T('lock.kana.note')), el('div', { className: 'tiles' + glow }, ui.kana.map((k, i) => el('div', { className: 'ring' }, el('button', { id: `ringUp.${i + 1}`, on: turn(i, -1) }, '▲'), el('b', {}, KANA[i][k]), el('button', { id: `ring.${i + 1}`, on: turn(i, 1) }, '▼')))));
+      p.append(el('div', { className: 'note' }, T('lock.kana.note')), el('div', { className: 'plate tiles' + glow }, ui.kana.map((k, i) => el('div', { className: 'ring' }, el('button', { id: `ringUp.${i + 1}`, on: turn(i, -1) }, '▲'), el('b', {}, KANA[i][k]), el('button', { id: `ring.${i + 1}`, on: turn(i, 1) }, '▼')))));
     } else {
       const k = id === 'backDoor' ? 'lock.backdoor_num' : 'lock.keypad';
       head(T(k + '.title'));
-      p.append(el('div', { className: 'note' }, T(k + '.note')), el('div', { className: 'digits' + glow + (ui.wrong ? ' shake' : ''), id: 'digits' }, [0, 1, 2].map((i) => el('b', {}, ui.digits[i] || ''))),
+      // 絵の引き出しに付いている板と同じ並び（三つずつと、下の真ん中に〇）
+      const num = '〇一二三四五六七八九';
+      p.append(el('div', { className: 'note' }, T(k + '.note')), el('div', { className: 'plate' + glow },
+        el('div', { className: 'digits' + (ui.wrong ? ' shake' : ''), id: 'digits' }, [0, 1, 2].map((i) => el('b', {}, ui.digits[i] || ''))),
         el('div', { className: 'wrong' }, ui.wrong ? T('ui.wrong') : ''),
-        el('div', { className: 'keys' }, ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0'].map((d) => el('button', { className: d === 'C' ? 'c' : '', id: 'key.' + d, on: () => key(d) }, d === 'C' ? T('ui.clear_input') : d))));
+        el('div', { className: 'keys' }, ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0'].map((d) => el('button', { className: d === 'C' ? 'c' : '', id: 'key.' + d, on: () => key(d) }, d === 'C' ? T('ui.clear_input') : [d, el('small', {}, num[d])])))));
     }
   }
   function key(d) {
