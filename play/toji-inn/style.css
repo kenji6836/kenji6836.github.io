@@ -1,0 +1,117 @@
+:root{--night:#10151c;--wood:#291c14;--washi:#f5edd9;--ink:#2b2117;--shu:#a8422e;--shu2:#e88a6e;--faded:#73614d;--brass:#e0b35c}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--night);color:var(--washi);overscroll-behavior:none}
+body{font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Songti SC","Noto Serif SC","Songti TC","AppleMyungjo","Batang",serif;font-size:16px;line-height:1.5;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+#app{position:fixed;inset:0;display:flex}
+/* 部屋: 縦の画面は絵の下に、横の画面は絵の右に、持ち物と一言 */
+.room{flex:1;display:flex;min-width:0;min-height:0;justify-content:center}
+.stage{position:relative;flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}
+.stage{overflow:hidden}
+/* 絵が画面の形に足りない時の余りは、同じ絵をぼかして敷く */
+.stage.gap::before{content:"";position:absolute;inset:-30px;background:var(--back) center/cover;filter:blur(16px) brightness(.4)}
+.scene{position:relative;overflow:hidden;background:#000;touch-action:none}
+.scene.hot{cursor:pointer}
+.scene img{position:absolute;display:block;pointer-events:none;-webkit-user-drag:none}
+.scene img.lit{filter:drop-shadow(0 0 3px var(--washi)) drop-shadow(0 0 6px var(--washi))}
+.scene img.turn{transition:transform .35s ease-in-out}
+.scene .old{animation:out .22s forwards;z-index:3}
+@keyframes out{to{opacity:0}}
+.nav{position:absolute;z-index:5;width:48px;height:48px;border-radius:50%;background:rgba(41,28,20,.8);border:1px solid rgba(245,237,217,.4);display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.nav:hover{background:#4a3424}
+.nav svg,.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.nav.l{left:10px;bottom:10px}.nav.r{right:10px;bottom:10px}.nav.b{left:10px;bottom:10px}
+/* 板・枠・紙・ボタンの地は、iPhone 版の素材（ui/） */
+.side,.panel{background:var(--wood) url(ui/tray.png) center/100% 100%}
+.side{display:flex;flex-direction:column;gap:8px;min-height:0}
+.wide .side{width:clamp(300px,34vw,440px);flex:none;padding:14px 18px}
+.tall .room{flex-direction:column}
+.tall .side{padding:10px 12px calc(10px + env(safe-area-inset-bottom));flex:none}
+.head{display:flex;align-items:center;gap:8px}
+.head h2{flex:1;font-size:18px;font-weight:600;text-shadow:0 1px 3px #000}
+.ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.35);flex:none}
+.msg{color:var(--ink);background:url(ui/tanzaku.png) center/100% 100%;border-radius:8px;padding:10px 16px;white-space:pre-line;min-height:46px;overflow:auto}
+.msg.none{visibility:hidden}
+.wide .msg{flex:0 1 auto;max-height:46%}
+.tall .msg{height:110px;font-size:15px;padding:8px 14px}
+@media (max-width:375px){.tall .msg{font-size:14px;line-height:1.42;padding:7px 12px}}   /* 英語の始まりの5行が切れない大きさ */
+.items{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;min-height:62px;color:rgba(245,237,217,.8);font-size:14px}
+.wide .items{flex:1 1 0;overflow:auto;padding:4px}
+/* 送らないと見えない持ち物を作らない。入りきらなければ2段にする */
+.tall .items{flex:none;gap:6px;min-height:54px;padding:4px 2px}
+.item{flex:none;width:54px;height:54px;border-radius:7px;background:url(ui/slot.png) center/100% 100%;padding:4px}
+.item img{filter:drop-shadow(0 1px 2px rgba(60,35,15,.75));width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.item.on{box-shadow:0 0 0 3px #ff7a4d,0 4px 8px rgba(0,0,0,.6);transform:translateY(-2px)}
+.tall .item{width:46px;height:46px}
+.wide .item{width:66px;height:66px}
+.row{display:flex;gap:8px;align-items:center}
+.tool{display:flex;align-items:center;gap:10px;min-height:48px;padding-right:14px;font-size:16px;text-shadow:0 1px 3px #000}
+.tool img{width:46px;height:46px;padding:7px;background:url(ui/button_a.png) center/100% 100%}
+.tool:hover{filter:brightness(1.12)}
+.btn{flex:1;min-height:48px;padding:0;color:var(--ink);font-weight:600;border:14px solid transparent;border-image:url(ui/button_a.png) 48 fill stretch}
+.panel .btn,.cover .btn{flex:none}
+.btn.sub{border-image-source:url(ui/button_b.png)}
+.btn:hover{filter:brightness(1.08)}
+/* 板: 横の画面では持ち物の側に出し、部屋の絵を隠さない */
+.sheet{position:absolute;z-index:20;inset:0;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
+.panel{padding:12px 18px 16px;display:flex;flex-direction:column;gap:12px;max-height:100%;overflow:auto;width:100%;max-width:520px;border-radius:14px 14px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.6)}
+.wide .sheet{align-items:stretch;justify-content:flex-end;background:none}
+.wide .panel{width:clamp(300px,34vw,440px);border-radius:0}
+.note{font-size:15px;text-align:center;text-shadow:0 1px 3px #000}
+.wrong{color:var(--shu2);text-align:center;min-height:24px}
+.paper{color:var(--ink);border:20px solid transparent;border-image:url(ui/paper.png) 90 fill stretch;white-space:pre-line;font-size:17px;line-height:1.6}
+.paper img{display:block;max-width:100%;max-height:240px;margin:0 auto 12px}
+.zoom{display:block;height:min(240px,34vh);margin:0 auto;object-fit:contain;background:radial-gradient(rgba(245,237,217,.22),transparent 70%)}
+.digits,.tiles{display:flex;gap:10px;justify-content:center;border-radius:10px;padding:6px;border:3px solid transparent}
+.digits b,.tiles .t,.ring{background:url(ui/slot.png) center/100% 100%;color:var(--ink)}
+.digits b{width:50px;height:56px;display:grid;place-items:center;font-size:30px}
+.open{border-color:var(--brass);box-shadow:0 0 14px var(--brass)}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(8px)}50%{transform:translateX(-8px)}75%{transform:translateX(5px)}}
+.keys{display:grid;grid-template-columns:repeat(3,72px);gap:8px;justify-content:center}
+.keys button{height:clamp(42px,9vh,56px);background:url(ui/key.png) center/100% 100%;font-size:24px;font-weight:600}
+.keys button.c{font-size:15px}
+.keys button:hover{filter:brightness(1.25)}
+.tiles .t{width:62px;height:84px;font-size:34px;font-weight:700;font-family:sans-serif}
+.ring{position:relative;width:62px;height:104px;display:flex;flex-direction:column}
+.ring button{flex:1;color:var(--faded)}
+.ring button:first-child{padding-bottom:26px}.ring button:last-child{padding-top:26px}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;pointer-events:none}
+textarea{width:100%;min-height:150px;font:inherit;background:var(--washi);color:var(--ink);border:0;border-radius:8px;padding:12px;resize:none;-webkit-user-select:text;user-select:text}
+select{font:inherit;width:100%;padding:10px;border-radius:8px;background:var(--washi);color:var(--ink);border:0}
+label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+label input{width:26px;height:26px}
+/* 題と終わり */
+.cover{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;padding:24px;background:#000 center 42%/cover no-repeat}
+.cover::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.72))}
+.cover>*{position:relative}
+.cover h1{text-align:center;font-size:clamp(40px,9vh,72px);line-height:1.1;text-shadow:0 2px 12px #000}
+.cover .kind{letter-spacing:.12em;text-shadow:0 1px 6px #000}
+.cover .btns{display:flex;flex-direction:column;gap:10px;width:min(320px,84vw);margin:4vh 0 3vh}
+.cover .paper{max-width:460px;text-align:center;font-size:16px}
+.cover .paper h1{font-size:28px;text-shadow:none}
+.cover .paper .best{color:var(--shu);font-weight:600}
+.cover.look>*{opacity:0;pointer-events:none}.cover.look::before{opacity:0}
+.cover>*,.cover::before{transition:opacity .7s}
+/* 終わり: 横の画面では、札を外の景色の横に置く */
+.cover .back{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 50%}
+.cover.look>.back{opacity:1}
+.cover::before{z-index:1;pointer-events:none}.cover>:not(.back){z-index:2}
+.cover>.back{transition:none}
+.wide.clear .cover{align-items:flex-end;justify-content:center}
+.wide.clear .cover>:not(.back){width:34%;min-width:280px}
+.wide.clear .cover .back{width:62%}
+.wide.clear .cover::before{background:linear-gradient(90deg,transparent 46%,var(--night) 62%);z-index:1}
+/* 手に入れた札・部屋の名前・鐘 */
+.got{position:absolute;z-index:8;inset:0;display:grid;place-items:center;align-content:center;gap:12px;background:rgba(0,0,0,.45);pointer-events:none;animation:got 1.55s forwards;font-size:21px;font-weight:600;text-shadow:0 1px 6px #000}
+.got img{position:static!important;width:150px;height:150px;object-fit:contain;background:url(ui/slot.png) center/100% 100%;border-radius:14px;padding:14px;box-shadow:0 6px 24px rgba(0,0,0,.6)}
+@keyframes got{0%{opacity:0;transform:scale(.8)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+.curtain{position:absolute;z-index:30;inset:0;background:#000;display:grid;place-items:center;font-size:32px;font-weight:600;letter-spacing:.14em;animation:cur 1.5s forwards}
+@keyframes cur{0%,68%{opacity:1}100%{opacity:0}}
+.chimes{position:absolute;z-index:7;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;background:rgba(0,0,0,.5);border-radius:30px;padding:8px 16px;pointer-events:none}
+.chimes svg{width:26px;height:26px;fill:var(--washi)}
+@media (max-height:480px){.wide .side{padding:8px 14px;gap:6px}.wide .panel{padding:8px 14px 10px;gap:6px}.digits b{height:46px}.keys button{height:42px}.wide .item{width:46px;height:46px}.wide .items{gap:6px}.zoom{height:120px}.paper{font-size:16px;line-height:1.45}}
+@media (prefers-reduced-motion:reduce){.got,.curtain{animation:keep 1.4s step-end forwards}.scene img.turn,.cover>*{transition:none}.shake,.scene .old{animation-duration:.01s}}
+@keyframes keep{0%{opacity:1}100%{opacity:0}}
+@media (max-height:480px){.wide.clear .cover{padding:10px 16px;gap:6px}.wide.clear .cover .paper{font-size:13px;line-height:1.35;border-width:13px}.wide.clear .cover .paper h1{font-size:20px}.wide.clear .cover .btns{gap:6px}}
