@@ -18,3 +18,17 @@ window.LAYOUT = {
   land: { red: [214, 648], blue: [374, 650], green: [800, 588] }, gapOut: [896, 636], road: 692, keyH: 56,
   human: { x: 170, y: 192, h: 176 }
 };
+// 続きの場面（もう食べたでしょ？）で変わる所だけ。ほかは上と同じ
+LAYOUT.dinner = Object.assign({}, LAYOUT, {
+  hot: { door: LAYOUT.hot.door, fridge: LAYOUT.hot.fridge, counter: LAYOUT.hot.counter, tap: LAYOUT.hot.tap },
+  // ペダルの上の猫: 左を向くと前の足、右を向くと後ろの足が、ペダル（x 939）に乗る
+  cat: { floor: [790, 630], counter: [752, 396], fridge: [440, 220], pedal: [1003, 623] }, stareCam: 1000, bubbleY: 246,
+  box: { bowl: { x: 690, y: 612, h: 34 }, sack: { x: 325, y: 612, h: 96 }, bin: { x: 930, y: 630, h: 104 }, binopen: { x: 929, y: 630, h: 152 }, spoon: { x: 600, y: 396, h: 66 }, cans: { x: 612, y: 262, h: 58 },
+    chart: { x: 455, y: 324, h: 90 }, flyer: { x: 421, y: 316, h: 86 }, magnet: { x: 421, y: 242, h: 11 }, flyerx: { x: 470, y: 624, w: 76, h: 32 } },
+  sun: [.085, .15, .41, .75], moon: [.505, .15, .41, .75],   // 表の中の、朝と夜のます（割合）
+  // 冷蔵庫の上から身を乗り出して、前足をのばす先（最後の数は向き）
+  lean: { flyer: [440, 247, -1], chart: [482, 258, 1], sun: [440, 258, -1], moon: [474, 258, 1] },
+  // 飼い主。x は足の真ん中。foot は、絵の中の足の真ん中（割合）。fix は、ちらしを貼り直す時に立つ所
+  her: { x: 1135, y: 634, h: 380, fix: 520, body: 45, eyes: [1122, 300], foot: { calm: .476, point: .543, think: .498, aha: .52 } },
+  stroke: 'M104 259 L169 330 L267 200 L257 216 Q300 230 365 236 Q378 242 433 328 L530 193'   // 表の絵の、赤い線の通り道（631×420 の升）。下から光を走らせる
+});

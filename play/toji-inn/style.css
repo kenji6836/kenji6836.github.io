@@ -71,7 +71,8 @@ button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 /* 錠: 部屋の絵の上に、付いている板の大写し */
 .sheet.lock{align-items:center;justify-content:center;--s:0px;padding-right:var(--s);background:linear-gradient(rgba(8,3,0,.55),rgba(8,3,0,.55)) 0 0/calc(100% - var(--s)) 100% no-repeat}
 .sheet.lock:has(.low){background:radial-gradient(rgba(8,3,0,.05) 30%,rgba(8,3,0,.55)) 0 0/calc(100% - var(--s)) 100% no-repeat}
-.wide .sheet.lock{--s:clamp(216px,26vw,360px);align-items:center;justify-content:center}
+/* 横の画面では、錠は部屋の絵の上だけ。右の持ち物・メモ・ヒントは、錠を開けたまま押せる */
+.wide .sheet.lock{right:clamp(216px,26vw,360px);align-items:center;justify-content:center}
 .lock .panel{background:none;box-shadow:none;width:auto;max-width:min(96%,520px);align-items:center;gap:8px;padding:8px;--k:clamp(38px,min(10.6vh,16vw),74px)}
 .lock .head{width:100%}.lock .head h2{text-align:center;padding-left:48px}
 .plate{background:url(ui/brass.jpg) center/100% 100%;border-radius:10px;border:1px solid #6b4a1c;box-shadow:inset 0 1px 0 #f6dc9c,inset 0 -3px 5px rgba(60,35,5,.6),0 10px 34px #000,0 0 0 7px #2a180d,0 0 0 8px #7a5230;padding:calc(var(--k)*.24) calc(var(--k)*.42);position:relative}
@@ -127,7 +128,9 @@ label input{width:26px;height:26px}
 .wide.clear .cover .back{width:62%}
 .wide.clear .cover::before{background:linear-gradient(90deg,transparent 46%,var(--night) 62%);z-index:1}
 /* 手に入れた札・部屋の名前・鐘 */
-.got{position:absolute;z-index:8;inset:0;display:grid;place-items:center;align-content:center;gap:12px;background:rgba(0,0,0,.45);pointer-events:none;animation:got 1.55s forwards;font-size:21px;font-weight:600;text-shadow:0 1px 6px #000}
+.got{container-type:size;position:absolute;z-index:8;inset:0;display:grid;place-items:center;align-content:center;gap:12px;background:rgba(0,0,0,.45);pointer-events:none;animation:got 1.55s forwards;font-size:21px;font-weight:600;text-shadow:0 1px 6px #000}
+.got{grid-auto-flow:column;justify-content:center;column-gap:22px}.got>div{display:grid;place-items:center;gap:12px;text-align:center}
+.got.two{column-gap:4%;align-items:start}.got.two>div{width:min(150px,43cqw);font-size:clamp(13px,4.6cqw,19px);line-height:1.25}.got.two img{width:100%!important;height:auto!important;aspect-ratio:1;box-sizing:border-box;padding:8%}
 .got img{position:static!important;width:150px;height:150px;object-fit:contain;background:url(ui/slot.png) center/100% 100%;border-radius:14px;padding:14px;box-shadow:0 6px 24px rgba(0,0,0,.6)}
 @keyframes got{0%{opacity:0;transform:scale(.8)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
 .curtain{position:absolute;z-index:30;inset:0;background:#000;display:grid;place-items:center;font-size:32px;font-weight:600;letter-spacing:.14em;animation:cur 1.5s forwards}
@@ -157,3 +160,11 @@ label input{width:26px;height:26px}
 @media (max-height:370px){.wide .side .msg{font-size:12.5px;line-height:1.28;padding:4px 9px}.wide .side .tool{min-height:32px;font-size:13px}.wide .side .tool img{width:30px;height:30px;padding:4px}.wide .side{gap:4px;padding-top:5px;padding-bottom:5px}.wide .side .ic{width:28px;height:28px}}
 /* メモとヒントは、絵の手がかりを見ながら使うので、棚と同じ幅にする */
 .wide .sheet.k-memo .panel,.wide .sheet.k-hint .panel{width:clamp(216px,26vw,360px);padding:10px 12px 12px 18px}.wide .sheet.k-hint .paper{border-width:14px;font-size:15px;line-height:1.5}.wide .sheet.k-memo textarea{flex:1}
+
+/* 絵を待つ間の印 */
+.stage.wait .scene{background:#1b1310}.stage.wait::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;border:4px solid rgba(245,237,217,.25);border-top-color:var(--brass);animation:spin 1s linear infinite;z-index:6}
+@keyframes spin{to{transform:rotate(1turn)}}
+@media (max-height:345px){.wide.clear .cover{padding-top:4px;padding-bottom:4px;gap:4px}.wide.clear .cover .btns{gap:4px}.wide.clear .cover .paper{line-height:1.25;border-width:11px}.wide.clear .cover .btns .btn{min-height:40px}}   /* 終わりの画面の3つのボタンが下へ切れない */
+.live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* 鐘の印: 6つずつ2段。左下の戻るボタンの右に置く */
+.chimes{left:66px!important;right:8px!important;transform:none!important;width:fit-content;margin:auto;display:grid!important;grid-template-columns:repeat(6,auto);gap:4px min(6px,1vh)!important;padding:6px min(16px,2.4vh)!important}.chimes svg{width:min(26px,3.4vh + 5px)!important;height:auto!important}

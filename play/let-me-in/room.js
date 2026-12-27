@@ -54,10 +54,10 @@
         const k = colOf(e) || colOf(x), other = colOf(e) ? x : e;
         if (both('vac', 'gap')) { const c = inGap(s); if (!c) return say('two.gap0'); s.keys[c] = 'floor'; s.eye = ''; return say('two.gap'); }
         if (k && other === 'door') return say('two.door.' + k); if (k && other === 'flap') return say(k === 'green' ? 'two.key.flap' : 'two.key.wrong'); if (both('vac', 'bowl')) return say('two.vac.bowl'); if ([['vac', 'mug'], ['vac', 'plant']].some(([p, q]) => both(p, q) && !s[q])) return say('two.vac.mess'); if (k && other === 'window') return say('two.key.window'); if (both('bowl', 'fridge')) return say('two.bowl.fridge'); if (both('flap', 'door')) return say('two.flap.door');
-        return say('two.no');
+        // つながらない2つ目は、それ1つを見せたとして返す（1つ目として覚える）。大事な手がかりの返事が「わかんない」に隠れないように
       }
       if (colOf(x)) return say('stare.key'); const v = { flap: 'flap.open', gap: inGap(s) ? 'gap' : 'gap0', mug: s.mug ? 'mug' : 'mug.gone', plant: s.plant ? 'plant' : 'plant.gone', books: s.books ? 'books' : 'other' }[x] || x;
-      return say(['flap.open', 'gap', 'gap0', 'mug', 'mug.gone', 'plant', 'plant.gone', 'books', 'vac', 'door', 'bowl', 'fridge', 'window'].includes(v) ? 'stare.' + v : 'stare.other');
+      return say(['flap.open', 'gap', 'gap0', 'mug', 'mug.gone', 'plant', 'plant.gone', 'books', 'vac', 'door', 'bowl', 'fridge', 'window'].includes(v) ? 'stare.' + v : e && e !== x ? 'two.no' : 'stare.other');
     }
     return say('push.other');
   }

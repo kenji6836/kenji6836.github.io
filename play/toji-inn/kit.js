@@ -3,6 +3,7 @@
 // 規則を変える時は、先に Swift を直し、ここを合わせて、check.sh を通す。
 (function (root) {
   'use strict';
+  const opt = { web: true };   // ブラウザ版だけの足し物。tools/check.js は false にして iPhone 版と比べる
   const range = (a, b, p) => Array.from({ length: b - a + 1 }, (_, i) => p + (a + i));
   const D = 'datsuijo', B = 'bath', K = 'boiler';
   const S = (room, parent, left, right, hotspots, titleKey) => ({ room, parent, left, right, hotspots, titleKey });
@@ -79,8 +80,15 @@
       const f = fresh();
       this.s = f;
       if (saved && typeof saved === 'object') {
-        for (const k of Object.keys(f)) if (saved[k] !== undefined && typeof saved[k] === typeof f[k]) f[k] = JSON.parse(JSON.stringify(saved[k]));
-        if (!SHOTS[f.shot]) f.shot = 'dz_W';
+        for (const k of Object.keys(f)) if (saved[k] !== undefined && saved[k] !== null && typeof saved[k] === typeof f[k] && Array.isArray(saved[k]) === Array.isArray(f[k])) f[k] = JSON.parse(JSON.stringify(saved[k]));
+        if (!Object.prototype.hasOwnProperty.call(SHOTS, f.shot)) f.shot = 'dz_W';
+        // 中身の形も見る（鐘が999回鳴る、湯飲みが揃った事になる、を防ぐ）
+        const n = fresh(), hour = (k) => { if (!(Number.isInteger(f[k]) && f[k] >= 1 && f[k] <= 12)) f[k] = n[k]; }, uniq = (a, ok) => [...new Set(a.filter(ok))];
+        hour('clockLong'); hour('clockShort'); if (![0, 1, 2].includes(f.clockPick)) f.clockPick = 0;
+        if (![38, 40, 42, 44, 46].includes(f.lever)) f.lever = 38;
+        if (f.valves.length !== 3 || f.valves.some((v) => typeof v !== 'boolean')) f.valves = n.valves;
+        f.fudaBack = uniq(f.fudaBack, (x) => Number.isInteger(x) && x >= 1 && x <= 6); f.yunomi = uniq(f.yunomi, (x) => Number.isInteger(x) && x >= 1 && x <= YUNOMI_TOTAL);
+        for (const k of ['flags', 'items', 'hints']) f[k] = uniq(f[k], (x) => typeof x === 'string');
       }
     }
     has(x) { return this.s.flags.includes(x); }
@@ -197,8 +205,18 @@
     }
 
     // ---- 押す ----
+    // その錠の鍵。持っていれば、選ばずに押しても開く（iPhone の次の版の toji-held-key.patch と同じ。時計のねじ巻き鍵は、鍵穴を探すのが謎なので入れない）
+    _key(h) {
+      return { 'cu_drawers drawer_l': 'iron_key', 'dz_N door': 'brass_key', 'cu_tub lock': 'chain_key', 'cu_tub chain': 'chain_key', 'yb_W irondoor': 'kama_key', 'yb_N irondoor': 'kama_key' }[this.s.shot + ' ' + h];
+    }
     tap(h, item = null) {
       if (!this.hotspots().includes(h)) return [];
+      if (opt.web) {
+        const k = this._key(h); if (k && this.holds(k)) { const r = this._use(k, h); if (r) return this._apply(r[0], r[1]); }
+        // ねじ巻き鍵は、時計のどこを押しても鍵穴へ（文字盤の字や針に当たって「合わない」と出ていた）
+        if (item === 'neji_key' && this.s.shot === 'cu_clock' && !this.has('clockWound')) h = 'keyhole';
+        if (item === 'kantera' && this.holds(item) && this.s.shot === 'cu_bricks' && !this.has('kanteraPlaced')) return this._apply([msg('m.kantera_hold')]);
+      }
       if (item && this.holds(item)) { const r = this._use(item, h); if (r) return this._apply(r[0], r[1]); }
       let fx = this._plain(h);
       if (item && !DOC_OF[item] && fx.every((e) => e[0] === 'message')) {
@@ -569,6 +587,7 @@
       }
     }
     _hintDone(p) {
+      if (opt.web && p === '1-1') return this.has('drawerLOpen');   // 鍵を拾っただけでは済まない（使う先を聞きに来る）
       if (p === '3-3') return this.flowing || this.has('kanOnKama');
       if (p === '3-4') return this.hot || this.has('kanOnKama');
       if (['1-5', '2-2', '2-3', '2-4'].includes(p)) return this.has('clockRang') || this.solved(p);
@@ -576,6 +595,14 @@
     }
     get hintPuzzle() { return HINT_ORDER.find((p) => this._open(p) && !this._hintDone(p)) || null; }
     firstHintKey(p) {
+      if (opt.web) {   // もう済んだ事を言わない
+        const h = (x) => this.has(x);
+        if (p === '1-1') { if (h('ironKeyTaken')) return 'h.1-1.1b'; if (h('mirrorFogged')) return 'h.1-1.1c'; }
+        if (p === '1-4') { if (h('bottleOpened')) return 'h.1-4.1c'; if (h('futaakeTaken')) return 'h.1-4.1b'; }
+        if (p === '2-3' && this.holds('fuda4')) return 'h.2-3.1c';
+        if (p === '3-1') { if (h('brickPulled')) return 'h.3-1.1c'; if (h('kanteraPlaced')) return 'h.3-1.1b'; }
+        if (p === '3-5' && h('kanOnKama')) return this.holds('hibasami') ? 'h.3-5.1c' : 'h.3-5.1b';
+      }
       if (p === '1-5' && this.has('readLedger')) return 'h.1-5.1b';
       if (p === '2-1' && this.has('chainUnlocked')) return this.s.waterEmpty ? 'h.2-1.1c' : 'h.2-1.1b';
       if (p === '2-3' && this.has('fuda4Hung')) return 'h.2-3.1b';
@@ -612,5 +639,5 @@
       g.hintPuzzle ? g.firstHintKey(g.hintPuzzle) : '-', g.ambience || '-', fx.map((e) => e.join(':')).join(','),
     ].join('|');
   }
-  root.Kit = { Game, SHOTS, allBases, DOC_OF, SYMBOLS, COOLBOX, BACKDOOR, KANA, YUNOMI_TOTAL, HINT_ORDER, Clock, digest };
+  root.Kit = { opt, Game, SHOTS, allBases, DOC_OF, SYMBOLS, COOLBOX, BACKDOOR, KANA, YUNOMI_TOTAL, HINT_ORDER, Clock, digest };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
