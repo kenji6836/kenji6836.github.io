@@ -2,6 +2,8 @@
 :root{--ink:#173f3f;--paper:#fffaf0;--teal:#2f7f78;--drop:0 3px 0 rgba(16,52,56,.28)}
 html,body{margin:0;height:100%;overflow:hidden;background:#7fb9b4;color:var(--ink);font:700 17px/1.25 ui-rounded,"SF Pro Rounded","Nunito","Arial Rounded MT Bold","Segoe UI",Roboto,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
 [hidden]{display:none!important}
+/* 横向きのスマホで、画面の端に残る帯の色を、今の場面に合わせる */
+body{background:none}html:has(.night){background:#24386f}html:has(#book:not([hidden])){background:#171c48}
 canvas{position:absolute;inset:0;width:100%;height:100%;cursor:default}canvas.on{cursor:pointer}
 button{font:inherit;color:inherit;border:0;cursor:pointer;background:var(--paper);border-radius:22px;min-height:46px;padding:0 18px;box-shadow:var(--drop)}
 button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(16,52,56,.28)}button:focus-visible{outline:3px solid #ffd95a;outline-offset:2px}
@@ -53,3 +55,9 @@ button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(16,52,56,.28)}bu
 #start{white-space:pre-line;line-height:1.3}
 #tools button:disabled{opacity:.62}
 #sec{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+/* 高さの低い横の画面: 道具を2列にして、札を縮める */
+.low #say{font-size:15px;padding:5px 14px}
+.low:not(.tall) #tools{display:grid;grid-template-columns:1fr 1fr}.low:not(.tall) #tools button{padding:0 2px;font-size:14px}
+@media (max-height:345px){.low:not(.tall) .card{padding:2px 12px}.low:not(.tall) .card b{font-size:18px}.low:not(.tall) .card small{font-size:12px}.low:not(.tall) #panel{gap:4px}}
+@media (max-width:380px){.tall .card{padding:7px 7px}.tall #list{left:4px}.tall #left{right:4px}.tall .card small{font-size:11px}.tall #panel>#star{padding:4px 4px}.tall #star small{font-size:12px}}
+.low:not(.tall) #snd{font-size:13px!important}
